@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: raw
+    database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+    schema: "{{ env_var('SNOWFLAKE_RAW_SCHEMA', 'FOODRUSH_RAW') }}"
+    tables:
+      - name: food_orders
+        description: Every PLACED order from Kafka topic food-orders (snowflake_sink.py). May contain duplicates.
+      - name: order_status
+        description: Every status change from Kafka topic order-status (snowflake_sink.py). May contain duplicates.
+      - name: payments
+        description: One day of payments from the payments API, loaded by Airflow.
+      - name: restaurants
+        description: Full copy of the restaurant system, replaced every night by Airflow.
+      - name: riders
+        description: Full copy of the rider list, replaced every night by Airflow.
+      - name: reviews
+        description: One day of customer reviews from CSV files, loaded by Airflow.

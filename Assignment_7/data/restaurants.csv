@@ -1,0 +1,13 @@
+restaurant_id,name,city,cuisine,commission_rate
+1,Burns Road Biryani,Karachi,Biryani,0.15
+2,Do Darya Grill,Karachi,BBQ,0.18
+3,Clifton Pizza Co,Karachi,Pizza,0.20
+4,Saddar Chai Khana,Karachi,Chai,0.12
+5,Anarkali Karahi,Lahore,Karahi,0.18
+6,Gawalmandi Nihari,Lahore,Nihari,0.15
+7,MM Alam Burgers,Lahore,Burgers,0.20
+8,Model Town Rolls,Lahore,Rolls,0.15
+9,Blue Area Shawarma,Islamabad,Shawarma,0.15
+10,F-7 Sushi Bar,Islamabad,Sushi,0.22
+11,Margalla BBQ,Islamabad,BBQ,0.18
+12,G-9 Halwa Puri,Islamabad,Breakfast,0.12

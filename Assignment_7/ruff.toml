@@ -1,0 +1,5 @@
+line-length = 120
+
+[lint]
+# Windows bind mounts mark every file executable, so this rule would fire on every laptop.
+ignore = ["EXE002"]

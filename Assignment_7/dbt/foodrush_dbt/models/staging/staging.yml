@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_orders
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: delivery_fee_pkr
+        tests: [not_null]
+  - name: stg_order_status
+    columns:
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: [PLACED, ACCEPTED, READY, RIDER_ASSIGNED, PICKED_UP, DELIVERED, REJECTED]
+  - name: stg_payments
+    columns:
+      - name: payment_id
+        tests: [unique, not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: [captured, refunded]
+  - name: stg_riders
+    columns:
+      - name: rider_id
+        tests: [unique, not_null]
+  - name: stg_reviews
+    columns:
+      - name: review_id
+        tests: [unique, not_null]
+      - name: restaurant_id
+        tests: [not_null]
+      - name: rating
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]

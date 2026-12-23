@@ -1,0 +1,41 @@
+review_id,restaurant_id,customer_id,rating,comment,reviewed_at
+R-20261208-004,4,C-0315,4,"Good food, a bit late",2026-12-08T11:02:46
+R-20261208-005,2,C-0351,4,Rider called before arriving,2026-12-08T11:12:32
+R-20261208-037,7,C-0027,3,Took longer than shown in the app,2026-12-08T12:20:12
+R-20261208-017,3,C-0321,3,Average taste,2026-12-08T13:13:16
+R-20261208-036,7,C-0267,1,Never ordering again,2026-12-08T13:42:14
+R-20261208-033,12,C-0243,4,"Tasty, packaging could be better",2026-12-08T15:03:29
+R-20261208-030,4,C-0062,5,Arrived early and still hot,2026-12-08T15:30:42
+R-20261208-039,1,C-0231,4,Nice portion size,2026-12-08T16:31:41
+R-20261208-032,1,C-0341,2,Too oily,2026-12-08T16:42:21
+R-20261208-006,11,C-0108,5,"Perfect, will order again",2026-12-08T16:43:13
+R-20261208-024,5,C-0235,4,"Good food, a bit late",2026-12-08T16:45:52
+R-20261208-008,12,C-0046,5,Arrived early and still hot,2026-12-08T17:11:48
+R-20261208-038,11,C-0395,4,"Good food, a bit late",2026-12-08T17:26:00
+R-20261208-007,5,C-0193,2,Food was cold,2026-12-08T17:29:32
+R-20261208-022,8,C-0103,4,Nice portion size,2026-12-08T17:33:08
+R-20261208-010,1,C-0187,5,"Perfect, will order again",2026-12-08T17:42:52
+R-20261208-027,2,C-0050,3,Food was fine but cold,2026-12-08T17:44:16
+R-20261208-028,12,C-0075,3,Average taste,2026-12-08T18:29:15
+R-20261208-013,7,C-0289,4,Rider called before arriving,2026-12-08T18:38:42
+R-20261208-026,3,C-0373,2,Too oily,2026-12-08T18:45:03
+R-20261208-020,7,C-0104,5,"Hot and fresh, rider was very polite",2026-12-08T18:53:01
+R-20261208-018,11,C-0366,4,Nice portion size,2026-12-08T19:32:42
+R-20261208-003,10,C-0385,2,Too oily,2026-12-08T19:56:11
+R-20261208-023,12,C-0223,3,"Okay, nothing special",2026-12-08T20:03:01
+R-20261208-040,2,C-0239,4,"Tasty, packaging could be better",2026-12-08T20:03:28
+R-20261208-034,10,C-0149,2,Food was cold,2026-12-08T20:11:17
+R-20261208-012,7,C-0385,4,Rider called before arriving,2026-12-08T20:13:04
+R-20261208-025,8,C-0133,3,Average taste,2026-12-08T20:22:42
+R-20261208-014,9,C-0013,4,"Tasty, packaging could be better",2026-12-08T20:25:46
+R-20261208-015,3,C-0344,4,"Good food, a bit late",2026-12-08T20:31:29
+R-20261208-029,1,C-0043,5,Arrived early and still hot,2026-12-08T20:57:01
+R-20261208-019,9,C-0332,2,Too oily,2026-12-08T20:58:43
+R-20261208-011,7,C-0256,4,"Good food, a bit late",2026-12-08T21:05:36
+R-20261208-035,7,C-0157,2,Too oily,2026-12-08T21:40:06
+R-20261208-021,5,C-0235,5,Arrived early and still hot,2026-12-08T21:52:22
+R-20261208-002,10,C-0285,5,"Perfect, will order again",2026-12-08T22:18:49
+R-20261208-016,12,C-0220,2,Too oily,2026-12-08T22:19:43
+R-20261208-031,1,C-0183,4,"Tasty, packaging could be better",2026-12-08T22:34:02
+R-20261208-009,9,C-0361,4,Nice portion size,2026-12-08T22:44:17
+R-20261208-001,2,C-0053,3,Food was fine but cold,2026-12-08T22:46:54

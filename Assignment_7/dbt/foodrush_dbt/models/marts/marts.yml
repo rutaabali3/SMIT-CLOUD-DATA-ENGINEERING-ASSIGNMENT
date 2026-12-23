@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: One row per delivered order. Numbers live here; descriptions live in the dims.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: restaurant_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_restaurant')
+                field: restaurant_key
+      - name: rider_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_rider')
+                field: rider_id
+      - name: date_key
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+  - name: dim_restaurant
+    description: SCD Type 2. One row per restaurant per commission period.
+    columns:
+      - name: restaurant_key
+        tests: [unique, not_null]
+  - name: dim_rider
+    columns:
+      - name: rider_id
+        tests: [unique, not_null]
+  - name: dim_customer
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+  - name: dim_city
+    description: One row per operating city.
+    columns:
+      - name: city
+        tests: [unique, not_null]
+  - name: fct_reviews
+    columns:
+      - name: review_id
+        tests: [unique, not_null]
+      - name: restaurant_id
+        tests: [not_null]
+      - name: rating
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]

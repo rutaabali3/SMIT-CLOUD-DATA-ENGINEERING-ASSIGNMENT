@@ -1,0 +1,8 @@
+version: 2
+
+seeds:
+  - name: cities
+    description: Seed table of FoodRush operating cities.
+    columns:
+      - name: city
+        tests: [unique, not_null]

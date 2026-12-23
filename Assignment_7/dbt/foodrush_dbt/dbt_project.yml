@@ -1,0 +1,21 @@
+name: foodrush
+version: "1.0.0"
+profile: foodrush
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+models:
+  foodrush:
+    staging:
+      +schema: FOODRUSH_STAGING
+      +materialized: view
+    marts:
+      +schema: FOODRUSH_MARTS
+      +materialized: table
+
+seeds:
+  foodrush:
+    +schema: FOODRUSH_STAGING

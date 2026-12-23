@@ -1,0 +1,38 @@
+python -c 'import csv,glob; [print(p,i,r) for p in sorted(glob.glob("data/reviews/*.csv")) for i,r in enumerate(csv.DictReader(open(p,encoding="utf-8")),2) if r["review_id"]=="R-20261210-012"]'; docker compose exec -T airflow bash -c "cd /opt/foodrush/dbt/foodrush_dbt && /home/airflow/dbt_venv/bin/dbt build --select stg_reviews+ fct_reviews" > submission_screenshots/03_reviews_dbt.txt 2>&1; e044f917-73ca-47f1-876f-19aa96a6f665
+data/reviews\reviews_2026-12-10.csv 7 {'review_id': 'R-20261210-012', 'restaurant_id': '9', 'customer_id': 'C-0044', 'rating': '6', 'comment': 'Food was fine but cold', 'reviewed_at': '2026-12-10T12:54:36'}
+07:37:12  Running with dbt=1.12.8
+07:37:14  Registered adapter: snowflake=1.12.6
+07:37:23  Found 12 models, 1 seed, 39 data tests, 1 snapshot, 6 sources, 569 macros
+07:37:23  
+07:37:23  Concurrency: 4 threads (target='dev')
+07:37:23  
+07:37:29  1 of 12 START sql view model FOODRUSH_STAGING.stg_reviews ...................... [RUN]
+07:37:30  1 of 12 OK created sql view model FOODRUSH_STAGING.stg_reviews ................. [SUCCESS 1 in 0.82s]
+07:37:30  2 of 12 START test accepted_values_stg_reviews_rating__1__2__3__4__5 ........... [RUN]
+07:37:30  4 of 12 START test not_null_stg_reviews_restaurant_id .......................... [RUN]
+07:37:30  5 of 12 START test not_null_stg_reviews_review_id .............................. [RUN]
+07:37:30  3 of 12 START test not_null_stg_reviews_rating ................................. [RUN]
+07:37:31  3 of 12 PASS not_null_stg_reviews_rating ....................................... [PASS in 0.94s]
+07:37:31  6 of 12 START test unique_stg_reviews_review_id ................................ [RUN]
+07:37:31  5 of 12 PASS not_null_stg_reviews_review_id .................................... [PASS in 0.99s]
+07:37:31  2 of 12 PASS accepted_values_stg_reviews_rating__1__2__3__4__5 ................. [PASS in 1.11s]
+07:37:31  4 of 12 PASS not_null_stg_reviews_restaurant_id ................................ [PASS in 1.30s]
+07:37:31  6 of 12 PASS unique_stg_reviews_review_id ...................................... [PASS in 0.31s]
+07:37:31  7 of 12 START sql table model FOODRUSH_MARTS.fct_reviews ....................... [RUN]
+07:37:33  7 of 12 OK created sql table model FOODRUSH_MARTS.fct_reviews .................. [SUCCESS 119 in 1.05s]
+07:37:33  8 of 12 START test accepted_values_fct_reviews_rating__1__2__3__4__5 ........... [RUN]
+07:37:33  9 of 12 START test not_null_fct_reviews_rating ................................. [RUN]
+07:37:33  11 of 12 START test not_null_fct_reviews_review_id ............................. [RUN]
+07:37:33  10 of 12 START test not_null_fct_reviews_restaurant_id ......................... [RUN]
+07:37:33  11 of 12 PASS not_null_fct_reviews_review_id ................................... [PASS in 0.51s]
+07:37:33  12 of 12 START test unique_fct_reviews_review_id ............................... [RUN]
+07:37:33  9 of 12 PASS not_null_fct_reviews_rating ....................................... [PASS in 0.59s]
+07:37:33  10 of 12 PASS not_null_fct_reviews_restaurant_id ............................... [PASS in 0.64s]
+07:37:33  8 of 12 PASS accepted_values_fct_reviews_rating__1__2__3__4__5 ................. [PASS in 0.70s]
+07:37:33  12 of 12 PASS unique_fct_reviews_review_id ..................................... [PASS in 0.35s]
+07:37:34  
+07:37:34  Finished running 1 table model, 10 data tests, 1 view model in 0 hours 0 minutes and 10.98 seconds (10.98s).
+07:37:35  
+07:37:35  Completed successfully
+07:37:35  
+07:37:35  Done. PASS=12 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=12

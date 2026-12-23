@@ -1,0 +1,2 @@
+kafka-python==2.2.15
+snowflake-connector-python==5.2.0

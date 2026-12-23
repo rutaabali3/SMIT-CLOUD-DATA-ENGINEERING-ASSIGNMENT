@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodRush live</title>
+<link rel="icon" href="data:,">
+<style>
+/* Projector first: big numbers, strong contrast. Carmine = hot path (Kafka), prussian = cold path (Airflow, Snowflake). */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#eef0f4);--mute:light-dark(#4f5662,#a3aab6);--rule:light-dark(#d9dde3,#2a3039);--panel:light-dark(#f4f5f7,#181c23);--hot:light-dark(#c1121f,#ff5a63);--cold:light-dark(#0b4f8a,#5aa6f0);--ok:light-dark(#1d6b3a,#5fd08a);--warn:light-dark(#a15c00,#ffb547)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(3vw,16px);border-bottom:1px solid var(--rule)}
+h1{font-size:30px;margin:0 auto 0 0;letter-spacing:-.01em}
+h2{font-size:22px;margin:0 0 12px}
+h3{font-size:17px;margin:18px 0 8px;color:var(--mute);font-weight:600}
+button{font-weight:600;font-size:17px;font-family:inherit;min-height:46px;padding:0 20px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+label{display:flex;align-items:center;gap:8px;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px}
+.at{color:var(--mute);white-space:nowrap}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:0}
+section{padding:20px max(3vw,16px);border-top:6px solid}
+.hotpath{border-color:var(--hot)}.coldpath{border-color:var(--cold)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-bottom:6px}
+.tile{background:var(--panel);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font-size:clamp(34px,4vw,52px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile span{color:var(--mute);font-size:15px}
+.tile.alert b{color:var(--hot)}
+table{border-collapse:collapse;width:100%;font-size:18px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:15px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+.lag{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5em;align-items:center;gap:10px;margin:8px 0}
+.track{height:18px;background:var(--panel);border-radius:9px;overflow:hidden}
+.fill{height:100%;background:var(--ok);border-radius:9px;transition:width .4s}
+.fill.mid{background:var(--warn)}.fill.high{background:var(--hot)}
+.lag .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:700;color:#fff;background:var(--ok)}
+.pill.down{background:var(--hot)}
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px}
+.task{border-radius:8px;padding:10px 12px;background:var(--panel);border-left:8px solid var(--rule)}
+.task b{display:block;font-size:15px}.task span{font-size:15px;color:var(--mute)}
+.s-success{border-color:var(--ok)}.s-running,.s-queued{border-color:var(--cold)}.s-up_for_retry{border-color:var(--warn)}
+.s-failed,.s-upstream_failed{border-color:var(--hot)}.s-skipped{border-color:var(--mute)}
+.s-failed span,.s-upstream_failed span{color:var(--hot);font-weight:700}.s-up_for_retry span{color:var(--warn);font-weight:700}
+.err{color:var(--hot);font-weight:600}
+.note{color:var(--mute);font-size:15px;margin:8px 0 0}
+.flash{animation:flash 1s}
+@keyframes flash{from{background:color-mix(in srgb,var(--cold) 30%,transparent)}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}.fill{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>FoodRush live</h1>
+  <button id="refresh" type="button">Refresh</button>
+  <label><input type="checkbox" id="auto"> Auto every 5 s</label>
+  <span class="at" id="at">Not refreshed yet</span>
+</header>
+
+<main>
+  <section class="hotpath">
+    <h2>Hot path: Kafka, seconds</h2>
+    <div class="big">
+      <div class="tile" id="t-events"><b>–</b><span>order events, last 60 s</span></div>
+      <div class="tile" id="t-orders"><b>–</b><span>distinct orders, last 60 s</span></div>
+      <div class="tile" id="t-gps"><b>–</b><span>riders sending GPS</span></div>
+    </div>
+    <h3>Orders per city since the dashboard started</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>City</th><th>Placed</th><th>Delivered</th><th>Rejected</th><th>Late</th></tr></thead>
+      <tbody id="cities"><tr><td colspan="5">Press Refresh</td></tr></tbody>
+    </table></div>
+    <h3>Consumer lag: events waiting to be read</h3>
+    <div id="lag"></div>
+    <h3>Payments API</h3>
+    <div id="payments">–</div>
+  </section>
+
+  <section class="coldpath">
+    <h2>Cold path: Airflow and Snowflake</h2>
+    <h3 id="run-title">Latest nightly run</h3>
+    <div class="tasks" id="tasks"></div>
+    <h3>Warehouse</h3>
+    <button id="wh" type="button" class="ghost">Refresh warehouse</button>
+    <span class="at" id="wh-at">Runs queries in Snowflake, so only on this button</span>
+    <div id="warehouse"></div>
+  </section>
+</main>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const num = v => v == null ? "–" : Number(v).toLocaleString("en-US", {maximumFractionDigits: 1});
+  const ago = s => s == null ? "never" : s < 90 ? `${s} s ago` : `${Math.round(s / 60)} min ago`;
+  const time = v => v ? new Date(v).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) : "–";
+
+  function setTile(id, value, alert) {
+    const t = $(id), b = t.querySelector("b"), text = num(value);
+    if (b.textContent !== text) { b.textContent = text; t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); }
+    t.classList.toggle("alert", !!alert);
+  }
+
+  function renderLive(d) {
+    $("at").textContent = `Refreshed ${d.at}`;
+    setTile("t-events", d.last_60s.events, d.last_60s.events > d.last_60s.orders);
+    setTile("t-orders", d.last_60s.orders);
+    setTile("t-gps", d.riders_gps);
+
+    const cities = Object.entries(d.cities);
+    $("cities").innerHTML = cities.length ? cities.map(([c, n]) =>
+      `<tr><td>${esc(c)}</td><td>${num(n.PLACED || 0)}</td><td>${num(n.DELIVERED || 0)}</td><td>${num(n.REJECTED || 0)}</td><td>${num(n.LATE || 0)}</td></tr>`).join("")
+      : `<tr><td colspan="5">Waiting for the first order…</td></tr>`;
+
+    if (d.lag.error) $("lag").innerHTML = `<p class="err">${esc(d.lag.error)}</p>`;
+    else {
+      const max = Math.max(200, ...Object.values(d.lag).filter(v => v != null));
+      $("lag").innerHTML = Object.entries(d.lag).map(([g, v]) => {
+        const cls = v == null ? "" : v > 500 ? "high" : v > 150 ? "mid" : "";  // normal is under ~100: commits every 5 s, GPS 11/s
+        return `<div class="lag"><span>${esc(g)}</span><div class="track"><div class="fill ${cls}" style="width:${v == null ? 0 : Math.max(2, 100 * v / max)}%"></div></div><span class="n">${v == null ? "not running" : num(v)}</span></div>`;
+      }).join("");
+    }
+    $("payments").innerHTML = d.payments_api ? `<span class="pill">Up</span>` : `<span class="pill down">Down</span>`;
+
+    const a = d.airflow;
+    if (!a) $("tasks").innerHTML = `<p class="note">No runs yet. Run scripts/run_nightly.sh</p>`;
+    else if (a.error) $("tasks").innerHTML = `<p class="err">Airflow: ${esc(a.error)}</p>`;
+    else {
+      $("run-title").textContent = `Latest nightly run: ${a.run_type}, started ${time(a.start)}, ${a.state}`;
+      $("tasks").innerHTML = a.tasks.map(t =>
+        `<div class="task s-${esc(t.state || "none")}"><b>${esc(t.id)}</b><span>${esc((t.state || "waiting").replace(/_/g, " "))}</span></div>`).join("");
+    }
+  }
+
+  function renderWarehouse(d) {
+    if (d.error) { $("warehouse").innerHTML = `<p class="err">${esc(d.error)}</p>`; return; }
+    $("wh-at").textContent = `Fetched ${d.at}`;
+    const dup = d.raw.rows - d.raw.distinct_orders;
+    $("warehouse").innerHTML = `
+      <div class="big" style="margin-top:12px">
+        <div class="tile"><b>${num(d.raw.rows)}</b><span>RAW order rows</span></div>
+        <div class="tile ${dup > 0 ? "alert" : ""}"><b>${num(dup)}</b><span>duplicates in RAW</span></div>
+        <div class="tile"><b>${num(d.staging_orders)}</b><span>orders in STAGING (deduped)</span></div>
+        <div class="tile ${d.raw.seconds_ago > 120 ? "alert" : ""}"><b style="font-size:clamp(26px,3vw,40px)">${esc(ago(d.raw.seconds_ago))}</b><span>last row into RAW</span></div>
+      </div>
+      <h3>MARTS: fct_orders, last rebuilt ${esc(time(d.marts_rebuilt))}</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>City</th><th>Delivered</th><th>Food PKR</th><th>Commission PKR</th><th>Late %</th></tr></thead>
+        <tbody>${d.cities.map(c => `<tr><td>${esc(c.city)}</td><td>${num(c.delivered)}</td><td>${num(c.food_pkr)}</td><td>${num(c.commission_pkr)}</td><td>${num(c.late_pct)}</td></tr>`).join("")}</tbody>
+      </table></div>
+      <p class="note">MARTS only change when the nightly run's dbt_build succeeds.</p>`;
+  }
+
+  async function refresh() {
+    try { renderLive(await (await fetch("/api/live")).json()); }
+    catch (e) { $("at").textContent = "Dashboard not reachable"; }
+  }
+  async function warehouse() {
+    $("wh").disabled = true; $("wh-at").textContent = "Querying Snowflake…";
+    try { renderWarehouse(await (await fetch("/api/warehouse")).json()); }
+    catch (e) { $("warehouse").innerHTML = `<p class="err">Dashboard not reachable</p>`; }
+    $("wh").disabled = false;
+  }
+
+  let timer = null;
+  $("refresh").addEventListener("click", refresh);
+  $("wh").addEventListener("click", warehouse);
+  $("auto").addEventListener("change", e => {
+    clearInterval(timer);
+    timer = e.target.checked ? setInterval(refresh, 5000) : null;
+  });
+  refresh();
+}
+</script>
+</body>
+</html>

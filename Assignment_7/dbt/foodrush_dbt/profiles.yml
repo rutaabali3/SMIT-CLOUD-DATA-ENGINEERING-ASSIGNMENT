@@ -1,0 +1,18 @@
+# Every value comes from an environment variable (see ../../.env.example), so this file holds no secrets.
+foodrush:
+  target: dev
+  outputs:
+    dev: &snowflake
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH', '/opt/keys/snowflake.p8') }}"
+      private_key_passphrase: "{{ env_var('SNOWFLAKE_KEY_PASSPHRASE', '') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+      schema: FOODRUSH_DEV
+      threads: 4
+    ci:            # GitHub Actions: same account, every schema gets a CI_ prefix
+      <<: *snowflake
+      schema: CI_FOODRUSH

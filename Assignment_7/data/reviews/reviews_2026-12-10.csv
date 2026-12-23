@@ -1,0 +1,41 @@
+review_id,restaurant_id,customer_id,rating,comment,reviewed_at
+R-20261210-007,3,C-0182,3,Average taste,2026-12-10T11:05:48
+R-20261210-039,1,C-0137,5,Arrived early and still hot,2026-12-10T11:11:29
+R-20261210-035,10,C-0282,2,Missing the raita,2026-12-10T11:23:43
+R-20261210-018,3,C-0060,4,"Good food, a bit late",2026-12-10T11:31:02
+R-20261210-021,6,C-0196,3,Took longer than shown in the app,2026-12-10T12:19:52
+R-20261210-012,9,C-0044,6,Food was fine but cold,2026-12-10T12:54:36
+R-20261210-034,9,C-0138,5,"Hot and fresh, rider was very polite",2026-12-10T13:14:36
+R-20261210-009,5,C-0366,3,"Okay, nothing special",2026-12-10T13:30:41
+R-20261210-028,6,C-0101,4,Rider called before arriving,2026-12-10T14:13:03
+R-20261210-017,9,C-0162,4,"Tasty, packaging could be better",2026-12-10T14:16:11
+R-20261210-030,7,C-0080,2,Too oily,2026-12-10T14:52:31
+R-20261210-026,5,C-0087,5,"Hot and fresh, rider was very polite",2026-12-10T15:06:54
+R-20261210-033,99,C-0170,5,Bohat mazay ka tha!,2026-12-10T15:15:54
+R-20261210-002,11,C-0241,3,"Okay, nothing special",2026-12-10T15:25:12
+R-20261210-020,10,C-0065,3,"Okay, nothing special",2026-12-10T15:31:03
+R-20261210-040,12,C-0067,4,Nice portion size,2026-12-10T15:35:26
+R-20261210-014,3,C-0152,4,Nice portion size,2026-12-10T16:19:56
+R-20261210-022,10,C-0332,3,"Okay, nothing special",2026-12-10T16:29:18
+R-20261210-013,12,C-0022,4,"Tasty, packaging could be better",2026-12-10T16:39:03
+R-20261210-001,6,C-0029,4,"Good food, a bit late",2026-12-10T16:46:47
+R-20261210-032,2,C-0137,3,,2026-12-10T16:49:33
+R-20261210-029,4,C-0210,5,Arrived early and still hot,2026-12-10T17:22:24
+R-20261210-038,7,C-0332,2,Missing the raita,2026-12-10T17:24:39
+R-20261210-011,5,C-0276,2,Late by 30 minutes,2026-12-10T17:55:41
+R-20261210-003,4,C-0363,4,Nice portion size,2026-12-10T18:15:53
+R-20261210-036,11,C-0173,4,"Good food, a bit late",2026-12-10T18:27:27
+R-20261210-031,12,C-0138,3,Took longer than shown in the app,2026-12-10T18:51:05
+R-20261210-024,6,C-0300,5,"Hot and fresh, rider was very polite",2026-12-10T19:18:00
+R-20261210-005,4,C-0281,4,Rider called before arriving,2026-12-10T19:19:46
+R-20261210-016,11,C-0217,5,"Hot and fresh, rider was very polite",2026-12-10T19:44:18
+R-20261210-025,2,C-0399,5,"Hot and fresh, rider was very polite",2026-12-10T20:00:28
+R-20261210-019,6,C-0079,5,Arrived early and still hot,2026-12-10T20:41:13
+R-20261210-010,1,C-0112,5,Arrived early and still hot,2026-12-10T20:42:37
+R-20261210-023,6,C-0266,4,"Tasty, packaging could be better",2026-12-10T21:06:51
+R-20261210-004,4,C-0142,3,Took longer than shown in the app,2026-12-10T21:13:24
+R-20261210-006,11,C-0160,5,Bohat mazay ka tha!,2026-12-10T21:34:08
+R-20261210-015,6,C-0005,5,Arrived early and still hot,2026-12-10T22:27:55
+R-20261210-037,11,C-0342,4,"Tasty, packaging could be better",2026-12-10T22:31:23
+R-20261210-008,1,C-0089,4,"Good food, a bit late",2026-12-10T22:38:05
+R-20261210-027,7,C-0253,2,Too oily,2026-12-10T22:57:40

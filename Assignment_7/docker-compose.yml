@@ -1,0 +1,178 @@
+# FoodRush: the whole platform on one laptop.
+#
+#   scripts/start.sh                    Kafka, apps, payments API, Airflow
+#   scripts/start.sh --with-snowflake   ...plus the Kafka -> Snowflake sink
+#
+# Kafka UI http://localhost:8085   Airflow http://localhost:8080   Payments API http://localhost:8000
+# Class dashboard http://localhost:8090
+
+x-snowflake-env: &snowflake-env
+  SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-}
+  SNOWFLAKE_USER: ${SNOWFLAKE_USER:-}
+  SNOWFLAKE_ROLE: ${SNOWFLAKE_ROLE:-}
+  SNOWFLAKE_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE:-}
+  SNOWFLAKE_DATABASE: ${SNOWFLAKE_DATABASE:-}
+  SNOWFLAKE_RAW_SCHEMA: ${SNOWFLAKE_RAW_SCHEMA:-FOODRUSH_RAW}
+  SNOWFLAKE_PRIVATE_KEY_PATH: /opt/keys/snowflake.p8
+  SNOWFLAKE_KEY_PASSPHRASE: ${SNOWFLAKE_KEY_PASSPHRASE:-}   # from your shell, never from a file
+
+services:
+  # ---------------- hot path ----------------
+  kafka:
+    image: apache/kafka:4.0.0          # KRaft mode: no ZooKeeper
+    container_name: foodrush-kafka
+    ports: ["9092:9092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: EXTERNAL://:9092,INTERNAL://:19092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: EXTERNAL://localhost:9092,INTERNAL://kafka:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: EXTERNAL:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1     # one broker, so one copy
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"      # topics are created on purpose, below
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  kafka-init:                          # creates the three topics, then exits
+    image: apache/kafka:4.0.0
+    depends_on:
+      kafka: { condition: service_healthy }
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for t in food-orders order-status rider-locations; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --create --if-not-exists \
+            --topic $$t --partitions 3 --replication-factor 1
+        done
+
+  kafka-ui:
+    image: kafbat/kafka-ui:v1.2.0
+    container_name: foodrush-kafka-ui
+    ports: ["8085:8080"]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: foodrush
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:19092
+    depends_on: [kafka]
+
+  payments-api:
+    build: ./apps
+    container_name: foodrush-payments-api
+    command: python payments_api.py
+    ports: ["8000:8000"]
+    environment:
+      PAYMENTS_FILE: /store/payments.jsonl
+    volumes:
+      - payments-store:/store
+
+  simulator:                           # customer, restaurant and rider apps (producers)
+    build: ./apps
+    container_name: foodrush-simulator
+    command: python simulator.py
+    environment:
+      KAFKA_BOOTSTRAP: kafka:19092
+      PAYMENTS_URL: http://payments-api:8000
+      DATA_DIR: /data
+      ORDERS_PER_SECOND: ${ORDERS_PER_SECOND:-0.5}
+      DUPLICATE_ORDERS: ${DUPLICATE_ORDERS:-0}        # class drill, see scripts/drill.sh
+    volumes:
+      - ./data:/data:ro
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+      payments-api: { condition: service_started }
+    restart: unless-stopped
+
+  ops-dashboard:                       # consumer group "ops-dashboard"
+    build: ./apps
+    container_name: foodrush-ops-dashboard
+    command: python ops_dashboard.py
+    environment:
+      KAFKA_BOOTSTRAP: kafka:19092
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  dashboard:                           # consumer group "web-dashboard" + Snowflake + Airflow, http://localhost:8090
+    build: ./apps
+    container_name: foodrush-dashboard
+    command: python dashboard.py
+    ports: ["8090:8090"]
+    environment:
+      <<: *snowflake-env
+      KAFKA_BOOTSTRAP: kafka:19092
+      AIRFLOW_URL: http://airflow:8080
+      PAYMENTS_URL: http://payments-api:8000
+    volumes:
+      - ${SNOWFLAKE_KEY_FILE:-./keys/snowflake.p8}:/opt/keys/snowflake.p8:ro
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  snowflake-sink:                      # consumer group "snowflake-sink" -> Snowflake RAW
+    profiles: ["snowflake"]
+    build: ./apps
+    container_name: foodrush-snowflake-sink
+    command: python snowflake_sink.py
+    environment:
+      <<: *snowflake-env
+      KAFKA_BOOTSTRAP: kafka:19092
+    volumes:
+      - ${SNOWFLAKE_KEY_FILE:-./keys/snowflake.p8}:/opt/keys/snowflake.p8:ro
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  # ---------------- cold path ----------------
+  postgres:                            # Airflow's metadata database
+    image: postgres:16
+    container_name: foodrush-postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 10
+
+  airflow:                             # scheduler + web UI + workers in one container
+    build: ./airflow
+    container_name: foodrush-airflow
+    command: standalone
+    ports: ["8080:8080"]
+    environment:
+      <<: *snowflake-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"   # classroom: no login screen
+      PAYMENTS_URL: http://payments-api:8000
+      DATA_DIR: /opt/foodrush/data
+      DBT_PROFILES_DIR: /opt/foodrush/dbt/foodrush_dbt
+      DBT_TARGET_PATH: /tmp/dbt-target
+      DBT_LOG_PATH: /tmp/dbt-logs
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      FOODRUSH_RETRY_MINUTES: ${FOODRUSH_RETRY_MINUTES:-10}
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./apps:/opt/foodrush/apps
+      - ./dbt:/opt/foodrush/dbt
+      - ./data:/opt/foodrush/data
+      - ${SNOWFLAKE_KEY_FILE:-./keys/snowflake.p8}:/opt/keys/snowflake.p8:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      payments-api: { condition: service_started }
+
+volumes:
+  payments-store:
+  airflow-db:
