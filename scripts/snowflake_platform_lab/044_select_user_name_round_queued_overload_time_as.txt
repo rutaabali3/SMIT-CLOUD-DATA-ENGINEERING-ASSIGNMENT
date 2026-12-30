@@ -1,0 +1,7 @@
+-- Then you check the queue:
+SELECT user_name,
+       ROUND(queued_overload_time / 1000, 1) AS seconds_queued,
+       ROUND(execution_time / 1000, 1)       AS seconds_running
+FROM   TABLE(information_schema.query_history(result_limit => 100))
+WHERE  start_time > DATEADD(minute, -5, CURRENT_TIMESTAMP())
+  AND  queued_overload_time > 0;

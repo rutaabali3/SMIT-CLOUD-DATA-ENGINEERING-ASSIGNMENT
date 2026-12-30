@@ -1,0 +1,4 @@
+SELECT name, state, scheduled_time, error_message
+FROM   TABLE(information_schema.task_history(task_name => 'SYNC_ORDERS'))
+ORDER  BY scheduled_time DESC
+LIMIT  5;

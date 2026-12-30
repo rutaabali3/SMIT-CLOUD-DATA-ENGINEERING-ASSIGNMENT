@@ -1,0 +1,13 @@
+-- ThreadLine: a made-up Pakistani clothing retailer (stores + website), 2023-01-01 to 2026-11-21.
+-- Generates ~17M rows with Snowflake's GENERATOR. No files to load. Takes a few minutes on XSMALL.
+-- Run with "Run All" (Ctrl+Shift+Enter) after 01_admin_setup.sql. Safe to re-run: it rebuilds everything.
+--
+--   STORE.STORES          40  (store 1 is the website)
+--   STORE.CUSTOMERS      500k
+--   STORE.PRODUCTS        2k
+--   STORE.SKUS            36k (product x colour x size)
+--   STORE.ORDERS         ~4.85M  orders up to 2026-10-31
+--   STORE.ORDER_ITEMS    ~11M
+--   STORE.RETURNS        ~600k
+--   INCOMING.*           November 2026 orders, held back for the incremental demo (03_new_orders.sql)
+Create or replace  database CLOTHING_RAW;

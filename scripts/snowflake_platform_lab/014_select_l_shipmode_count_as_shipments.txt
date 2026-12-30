@@ -1,0 +1,5 @@
+-- Run this twice in a row and watch the clock.
+SELECT l_shipmode, COUNT(*) AS shipments, SUM(l_extendedprice) AS value
+FROM   snowflake_sample_data.tpch_sf100.lineitem
+GROUP  BY 1
+ORDER  BY 2 DESC;

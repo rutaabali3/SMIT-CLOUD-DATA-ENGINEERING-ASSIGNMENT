@@ -1,0 +1,1 @@
+SELECT * FROM orders_stream;          -- 6 rows: 3 deletes + 3 inserts

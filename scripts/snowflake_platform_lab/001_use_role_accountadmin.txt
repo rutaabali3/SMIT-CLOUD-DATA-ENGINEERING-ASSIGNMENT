@@ -1,0 +1,36 @@
+/* ============================================================================
+   BIG DATA LAB - Snowflake, the platform
+   Companion to Cloud-Warehousing-Snowflake.pptx (which covers the *modelling*:
+   star vs snowflake schema, SCD-1..7, streams and tasks).
+
+   This file covers the other half: why Snowflake is not just "a database in
+   the cloud". Every step runs against SNOWFLAKE_SAMPLE_DATA, which is already
+   in every Snowflake account. Nothing to download, nothing to load.
+
+   TPCH_SF100.LINEITEM = 600,037,902 rows.  TPCH_SF1000.LINEITEM = 6 billion.
+
+   Run top to bottom. Each step prints a number. The number is the lesson.
+   Total run time ~35-45 min including discussion.
+
+   ROLE: ACCOUNTADMIN (or any role with CREATE WAREHOUSE/DATABASE).
+   EDITION: a 30-day trial is Enterprise, so step 7 works. On Standard it will
+            error - skip it and say why.
+   ============================================================================
+
+   THE ONE-SLIDE VERSION - Postgres/MySQL vs Snowflake
+   ---------------------------------------------------------------------------
+   Postgres                         Snowflake
+   compute and storage in one box   separate: storage is S3, compute is rented
+   scale = buy a bigger server      scale = one ALTER, takes seconds
+   indexes you create and tune      micro-partitions, automatic, no indexes
+   a copy is a real copy            CLONE is a pointer. 60M rows, 0 bytes
+   dropped is gone (restore backup) Time Travel: query the table as of 5 min ago
+   one DB serves everyone, badly    a warehouse per team, no contention
+   JSON is a blob you parse         VARIANT is a column you query
+   ---------------------------------------------------------------------------
+*/
+
+-- ============================================================================
+-- STEP 0 - Setup. 20 seconds.
+-- ============================================================================
+USE ROLE ACCOUNTADMIN;

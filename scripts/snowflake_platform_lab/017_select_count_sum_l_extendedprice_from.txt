@@ -1,0 +1,4 @@
+-- A: filter on a column the data is naturally ordered by.
+SELECT COUNT(*), SUM(l_extendedprice)
+FROM   snowflake_sample_data.tpch_sf1000.lineitem
+WHERE  l_orderkey BETWEEN 1000000 AND 1001000;

@@ -1,0 +1,8 @@
+SELECT SUBSTR(query_text, 1, 60)              AS q,
+       partitions_scanned,
+       partitions_total,
+       ROUND(100 * partitions_scanned / NULLIF(partitions_total, 0), 2) AS pct_read,
+       ROUND(execution_time / 1000, 1)        AS seconds
+FROM   TABLE(information_schema.query_history_by_session(result_limit => 5))
+WHERE  query_text ILIKE '%tpch_sf1000%'
+ORDER  BY start_time DESC;

@@ -1,0 +1,3 @@
+-- Put it back:
+CREATE OR REPLACE TABLE lineitem_big AS
+SELECT * FROM lineitem_big AT(OFFSET => -120);

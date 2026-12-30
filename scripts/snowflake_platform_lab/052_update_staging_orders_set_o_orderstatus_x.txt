@@ -1,0 +1,2 @@
+-- Three rows change out of a million.
+UPDATE staging_orders SET o_orderstatus = 'X' WHERE o_orderkey IN (1, 2, 3);

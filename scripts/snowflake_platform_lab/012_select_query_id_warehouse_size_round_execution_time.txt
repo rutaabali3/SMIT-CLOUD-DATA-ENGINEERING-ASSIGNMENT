@@ -1,0 +1,14 @@
+-- Now read the receipts.
+SELECT query_id,
+       warehouse_size,
+       ROUND(execution_time / 1000, 1)          AS seconds,
+       ROUND(bytes_scanned / POWER(1024, 3), 2) AS gb_scanned,
+       partitions_scanned,
+       partitions_total,
+       -- credits burnt = size factor * hours. XS=1, S=2, M=4, L=8, XL=16.
+       ROUND(DECODE(warehouse_size, 'X-Small', 1, 'Small', 2, 'Medium', 4,
+                                    'Large', 8, 'X-Large', 16, 1)
+             * execution_time / 1000 / 3600, 4) AS approx_credits
+FROM   TABLE(information_schema.query_history_by_session(result_limit => 10))
+WHERE  query_text ILIKE '%l_returnflag%'
+ORDER  BY start_time DESC;

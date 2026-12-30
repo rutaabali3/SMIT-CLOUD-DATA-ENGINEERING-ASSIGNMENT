@@ -1,0 +1,1 @@
+EXECUTE TASK sync_orders;             -- do not wait a minute in a classroom

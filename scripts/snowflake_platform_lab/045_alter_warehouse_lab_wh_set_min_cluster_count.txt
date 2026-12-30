@@ -1,0 +1,2 @@
+-- Fix it in one statement. No new hardware, no connection pooler, no restart.
+ALTER WAREHOUSE lab_wh SET MIN_CLUSTER_COUNT = 1, MAX_CLUSTER_COUNT = 3;

@@ -1,0 +1,1 @@
+ALTER TASK sync_orders RESUME;        -- tasks are created SUSPENDED. Always.

@@ -1,0 +1,5 @@
+-- Explode an array into rows.
+SELECT t.value::STRING AS tag, COUNT(*) AS n
+FROM   orders_json, LATERAL FLATTEN(input => payload:tags) t
+GROUP  BY 1
+ORDER  BY 2 DESC;

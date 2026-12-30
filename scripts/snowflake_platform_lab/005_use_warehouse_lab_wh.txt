@@ -1,0 +1,1 @@
+USE WAREHOUSE lab_wh;

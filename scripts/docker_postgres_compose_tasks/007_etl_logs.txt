@@ -1,0 +1,1 @@
+docker logs solution-etl-1

@@ -1,0 +1,1 @@
+SELECT COUNT(*) FROM lineitem_big;                      -- 59,986,052

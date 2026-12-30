@@ -1,0 +1,4 @@
+-- B: filter on a column it is not.
+SELECT COUNT(*), SUM(l_extendedprice)
+FROM   snowflake_sample_data.tpch_sf1000.lineitem
+WHERE  l_comment = 'furiously regular dependencies';

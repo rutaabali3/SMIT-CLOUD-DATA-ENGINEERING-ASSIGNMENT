@@ -1,0 +1,1 @@
+SELECT SYSTEM$STREAM_HAS_DATA('orders_stream') AS has_data;   -- TRUE

@@ -1,0 +1,13 @@
+/* DISCUSS - the feature with no real equivalent elsewhere.
+   ASK: your prod warehouse is 40TB and a developer wants a full copy to test a
+   migration against. What happens in Postgres? (pg_dump, hours, 40TB of disk,
+   and it is stale before it finishes.) Here it is one statement and ~0 bytes.
+   Every dev and test environment in a serious Snowflake shop is a zero-copy
+   clone of production, refreshed on demand.
+   Note: you cannot clone a table out of a share, which is why we CTAS'd first.
+*/
+
+-- ============================================================================
+-- STEP 5 - Time Travel. The undo button on a warehouse. ~4 min.
+-- ============================================================================
+SELECT COUNT(*) AS before_the_accident FROM lineitem_big;

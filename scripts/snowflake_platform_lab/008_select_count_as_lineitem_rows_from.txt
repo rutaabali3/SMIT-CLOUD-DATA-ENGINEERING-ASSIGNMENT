@@ -1,0 +1,2 @@
+-- How big is "big"? Ask before you show them.
+SELECT COUNT(*) AS lineitem_rows FROM snowflake_sample_data.tpch_sf100.lineitem;

@@ -1,0 +1,2 @@
+-- And the storage bill for that copy:
+SHOW TABLES LIKE 'lineitem%' IN SCHEMA bigdata_lab.demo;

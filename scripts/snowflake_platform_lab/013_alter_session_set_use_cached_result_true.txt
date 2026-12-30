@@ -1,0 +1,15 @@
+/* DISCUSS - this is the money slide.
+   - Time drops sharply. Credits stay roughly FLAT: 8x the machines for ~1/8
+     the time costs about the same. You size up for speed, not for budget.
+   - That ALTER took a few seconds. The Postgres equivalent is a maintenance
+     window and a migration plan.
+   - Nobody provisioned anything. Nobody was disconnected.
+   - ASK: so why not run everything on a 4X-Large? (Small queries do not
+     parallelise, so you pay 64x for the same second. And AUTO_SUSPEND only
+     saves you if the warehouse actually goes idle.)
+*/
+
+-- ============================================================================
+-- STEP 2 - The result cache. Free money. ~3 min.
+-- ============================================================================
+ALTER SESSION SET USE_CACHED_RESULT = TRUE;

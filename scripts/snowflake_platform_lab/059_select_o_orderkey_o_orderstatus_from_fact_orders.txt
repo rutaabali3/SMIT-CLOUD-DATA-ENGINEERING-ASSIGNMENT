@@ -1,0 +1,1 @@
+SELECT o_orderkey, o_orderstatus FROM fact_orders WHERE o_orderkey IN (1, 2, 3);

@@ -1,0 +1,2 @@
+-- Undo it with no backup, no admin and no ticket.
+SELECT COUNT(*) AS as_of_60_seconds_ago FROM lineitem_big AT(OFFSET => -60);

@@ -1,0 +1,2 @@
+-- A stream is a bookmark, not a copy. It costs almost nothing to keep.
+CREATE OR REPLACE STREAM orders_stream ON TABLE staging_orders;

@@ -1,0 +1,20 @@
+/* DISCUSS
+   The pipeline processed 6 rows, not 1,000,000. That is the entire point of
+   incremental processing - and there is no Airflow, no cron box, no server.
+   WARNING for them: consuming a stream inside a DML transaction ADVANCES it.
+   Read it once. A SELECT * for a human to eyeball is fine; two pipeline steps
+   both reading the same stream is a bug waiting to happen.
+   This is exactly the SCD-2 merge from chapter 2, at real volume.
+*/
+
+-- ============================================================================
+-- STEP 9 - What did the lesson cost? ~2 min.
+-- ============================================================================
+SELECT warehouse_size,
+       COUNT(*)                                      AS queries,
+       ROUND(SUM(execution_time) / 1000 / 60, 2)     AS compute_minutes,
+       ROUND(SUM(bytes_scanned) / POWER(1024, 4), 3) AS tb_scanned
+FROM   TABLE(information_schema.query_history_by_session(result_limit => 200))
+WHERE  warehouse_name = 'LAB_WH'
+GROUP  BY 1
+ORDER  BY compute_minutes DESC;

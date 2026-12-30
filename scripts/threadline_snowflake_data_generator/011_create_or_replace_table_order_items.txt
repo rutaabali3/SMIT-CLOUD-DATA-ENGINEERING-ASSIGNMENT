@@ -1,0 +1,19 @@
+-- Low SKU ids sell more (power 2), so there are clear best-sellers. 36000 = number of SKUs.
+CREATE OR REPLACE TABLE ORDER_ITEMS AS
+WITH n AS (SELECT column1 AS line_number FROM VALUES (1),(2),(3),(4),(5)),
+picked AS (
+  SELECT o.ORDER_ID, n.line_number,
+         1 + FLOOR(35999 * POWER(UNIFORM(0::FLOAT, 1::FLOAT, RANDOM()), 2)) AS sku_id,
+         IFF(UNIFORM(1, 10, RANDOM()) = 1, 2, 1) AS quantity
+  FROM ORDERS o JOIN n ON n.line_number <= o.ITEM_COUNT
+)
+SELECT
+  p.ORDER_ID * 10 + p.line_number AS ORDER_ITEM_ID,
+  p.ORDER_ID,
+  p.line_number                   AS LINE_NUMBER,
+  p.sku_id                        AS SKU_ID,
+  p.quantity                      AS QUANTITY,
+  pr.PRICE                        AS UNIT_PRICE
+FROM picked p
+JOIN SKUS s      ON s.SKU_ID = p.sku_id
+JOIN PRODUCTS pr ON pr.PRODUCT_ID = s.PRODUCT_ID;

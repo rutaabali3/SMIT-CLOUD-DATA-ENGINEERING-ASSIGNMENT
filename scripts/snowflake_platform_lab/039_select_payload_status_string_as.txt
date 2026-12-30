@@ -1,0 +1,9 @@
+-- Query nested fields with : and . - no parsing, no staging table, no ALTER.
+SELECT payload:status::STRING                AS status,
+       payload:customer.priority::STRING     AS priority,
+       COUNT(*)                              AS orders,
+       ROUND(SUM(payload:total::NUMBER), 0)  AS revenue
+FROM   orders_json
+GROUP  BY 1, 2
+ORDER  BY revenue DESC
+LIMIT  10;

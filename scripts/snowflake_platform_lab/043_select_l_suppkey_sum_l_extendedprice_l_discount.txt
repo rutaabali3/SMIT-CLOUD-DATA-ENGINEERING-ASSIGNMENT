@@ -1,0 +1,6 @@
+-- EVERYONE runs this at the same time, on your count of three:
+SELECT l_suppkey, SUM(l_extendedprice * (1 - l_discount)) AS rev
+FROM   snowflake_sample_data.tpch_sf100.lineitem
+GROUP  BY 1
+ORDER  BY rev DESC
+LIMIT  20;

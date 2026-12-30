@@ -1,0 +1,12 @@
+-- 600,037,902, on an XSMALL warehouse, instantly. Ask the room how long a
+-- COUNT(*) over 600M rows takes in Postgres (it reads every row). Snowflake
+-- answers this one from micro-partition metadata and never touches the data.
+
+
+-- ============================================================================
+-- STEP 1 - Elastic compute. The headline difference.
+-- Same query, same data, two warehouse sizes. ~5 min.
+-- ============================================================================
+
+-- XSMALL (1 credit/hr). Time it.
+ALTER WAREHOUSE lab_wh SET WAREHOUSE_SIZE = 'XSMALL' WAIT_FOR_COMPLETION = TRUE;

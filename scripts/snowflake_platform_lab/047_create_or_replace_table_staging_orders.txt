@@ -1,0 +1,4 @@
+CREATE OR REPLACE TABLE staging_orders AS
+SELECT o_orderkey, o_custkey, o_orderstatus, o_totalprice, o_orderdate
+FROM   snowflake_sample_data.tpch_sf1.orders
+LIMIT  1000000;

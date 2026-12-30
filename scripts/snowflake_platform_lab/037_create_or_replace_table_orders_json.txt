@@ -1,0 +1,25 @@
+/* DISCUSS
+   Retention is 1 day on Standard and up to 90 on Enterprise, set per table
+   with DATA_RETENTION_TIME_IN_DAYS.
+   ASK: how does this change your ETL? (It deletes the "snapshot before load"
+   step most pipelines carry around. The warehouse already has it.)
+   TIE BACK TO THE DECK: Time Travel is NOT an SCD. It is operational recovery
+   and it expires. SCD-2 is modelled business history and it is permanent.
+   Students confuse these two in interviews constantly - make them say the
+   difference out loud.
+*/
+
+-- ============================================================================
+-- STEP 6 - Semi-structured data. No schema, still SQL. ~4 min.
+-- ============================================================================
+CREATE OR REPLACE TABLE orders_json AS
+SELECT OBJECT_CONSTRUCT(
+         'order_id', o_orderkey,
+         'status',   o_orderstatus,
+         'total',    o_totalprice,
+         'date',     o_orderdate,
+         'customer', OBJECT_CONSTRUCT('id', o_custkey, 'priority', o_orderpriority),
+         'tags',     ARRAY_CONSTRUCT(o_orderpriority, o_orderstatus)
+       ) AS payload
+FROM   snowflake_sample_data.tpch_sf1.orders
+LIMIT  500000;

@@ -1,0 +1,2 @@
+SELECT (SELECT COUNT(*) FROM lineitem_big)   AS original,
+       (SELECT COUNT(*) FROM lineitem_clone) AS clone_after_delete;

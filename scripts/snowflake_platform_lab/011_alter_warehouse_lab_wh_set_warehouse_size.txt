@@ -1,0 +1,2 @@
+-- LARGE (8 credits/hr = 8x the machines). Exact same query.
+ALTER WAREHOUSE lab_wh SET WAREHOUSE_SIZE = 'LARGE' WAIT_FOR_COMPLETION = TRUE;

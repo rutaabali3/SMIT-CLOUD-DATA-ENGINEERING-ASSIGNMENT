@@ -1,0 +1,15 @@
+/* DISCUSS
+   Query A reads a tiny fraction of the partitions. Query B reads nearly all of
+   them. 6 billion rows, and there is no index on either column.
+   Snowflake stores data in ~16MB immutable micro-partitions and keeps min/max
+   per column per partition. A filter that lines up with the physical order
+   skips most of the file. One that does not, cannot.
+   THE POINT: you never create an index, but you still care about data layout.
+   The lever is CLUSTER BY, not CREATE INDEX - and you only reach for it when
+   pct_read stays high on a table in the terabytes. It costs money to maintain.
+*/
+
+-- ============================================================================
+-- STEP 4 - Load 60M rows, then copy them for free. ~4 min.
+-- ============================================================================
+ALTER WAREHOUSE lab_wh SET WAREHOUSE_SIZE = 'LARGE' WAIT_FOR_COMPLETION = TRUE;

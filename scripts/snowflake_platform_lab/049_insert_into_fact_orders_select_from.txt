@@ -1,0 +1,1 @@
+INSERT INTO fact_orders SELECT * FROM staging_orders;

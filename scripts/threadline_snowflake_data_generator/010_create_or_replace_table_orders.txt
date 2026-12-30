@@ -1,0 +1,39 @@
+-- Orders: the business grows (sqrt skews dates toward recent), and 12% of orders pile up
+-- in the 10 days before each Eid and 11.11 sale.
+CREATE OR REPLACE TABLE ORDERS AS
+WITH l AS (
+  SELECT ARRAY_CONSTRUCT('2023-04-21','2023-06-28','2023-11-11','2024-04-10','2024-06-16','2024-11-11',
+                         '2025-03-31','2025-06-06','2025-11-11','2026-03-20','2026-05-27','2026-11-11') AS peaks,
+         ARRAY_CONSTRUCT('WELCOME10','EID25','SUMMER15','WINTER20','SALE1111','FLASH40') AS promos
+),
+g AS (
+  SELECT
+    IFF(UNIFORM(1, 100, RANDOM()) <= 12,
+        DATEADD(day, -UNIFORM(0, 9, RANDOM()), GET(peaks, UNIFORM(0, 11, RANDOM()))::DATE),
+        DATEADD(day, FLOOR(1421 * SQRT(UNIFORM(0::FLOAT, 1::FLOAT, RANDOM()))), '2023-01-01'::DATE)) AS order_day,
+    UNIFORM(32400, 82799, RANDOM())                                AS secs,      -- 9am to 11pm
+    IFF(UNIFORM(1, 100, RANDOM()) <= 40, 1, UNIFORM(2, 40, RANDOM())) AS store_id,  -- 40% online
+    UNIFORM(1, 100, RANDOM()) AS r_pay,
+    UNIFORM(1, 100, RANDOM()) AS r_promo,
+    UNIFORM(1, 100, RANDOM()) AS r_status,
+    UNIFORM(0::FLOAT, 1::FLOAT, RANDOM()) AS r_items,
+    promos
+  FROM TABLE(GENERATOR(ROWCOUNT => 5000000)) CROSS JOIN l
+)
+SELECT
+  1000000 + ROW_NUMBER() OVER (ORDER BY order_day, secs)     AS ORDER_ID,
+  UNIFORM(1, 500000, RANDOM())                               AS CUSTOMER_ID,
+  store_id                                                   AS STORE_ID,
+  DATEADD(second, secs, order_day::TIMESTAMP_NTZ)            AS ORDERED_AT,
+  CASE WHEN store_id = 1 THEN
+         CASE WHEN r_pay <= 50 THEN 'CASH_ON_DELIVERY' WHEN r_pay <= 75 THEN 'CARD'
+              WHEN r_pay <= 90 THEN 'JAZZCASH' ELSE 'EASYPAISA' END
+       ELSE CASE WHEN r_pay <= 55 THEN 'CASH' WHEN r_pay <= 90 THEN 'CARD' ELSE 'JAZZCASH' END
+  END                                                        AS PAYMENT_METHOD,
+  IFF(r_promo <= 82, NULL, GET(promos, MOD(r_promo, 6))::STRING) AS PROMO_CODE,
+  CASE WHEN r_status <= 3 THEN 'CANCELLED'
+       WHEN store_id = 1 AND order_day >= '2026-11-18' THEN 'SHIPPED'
+       ELSE 'COMPLETED' END                                  AS ORDER_STATUS,
+  IFF(store_id = 1, 250, 0)                                  AS SHIPPING_FEE,
+  1 + FLOOR(5 * r_items * r_items)                           AS ITEM_COUNT   -- 1 to 5, mostly 1; dropped below
+FROM g;

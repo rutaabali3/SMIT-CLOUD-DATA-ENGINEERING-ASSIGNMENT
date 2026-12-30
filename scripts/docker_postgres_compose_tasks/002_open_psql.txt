@@ -1,0 +1,1 @@
+docker exec -it abdullahs-container psql -U postgres -d sales

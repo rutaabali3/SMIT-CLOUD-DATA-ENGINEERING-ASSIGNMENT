@@ -1,0 +1,1 @@
+CREATE OR REPLACE TABLE fact_orders LIKE staging_orders;

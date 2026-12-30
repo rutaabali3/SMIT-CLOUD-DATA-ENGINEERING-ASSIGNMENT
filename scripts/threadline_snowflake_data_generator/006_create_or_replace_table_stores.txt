@@ -1,0 +1,16 @@
+-- Cities appear more than once so Karachi and Lahore get more customers, like real life.
+CREATE OR REPLACE TABLE STORES AS
+WITH l AS (
+  SELECT ARRAY_CONSTRUCT('Karachi','Karachi','Karachi','Lahore','Lahore','Lahore','Islamabad','Islamabad',
+                         'Rawalpindi','Faisalabad','Multan','Peshawar','Quetta','Hyderabad','Sialkot','Gujranwala') AS cities,
+         ARRAY_CONSTRUCT('Main Boulevard','Saddar','Mall Road','DHA','Gulberg','Bahria Town','University Road','Cantt') AS areas
+),
+ids AS (SELECT ROW_NUMBER() OVER (ORDER BY SEQ4()) AS id FROM TABLE(GENERATOR(ROWCOUNT => 40)))
+SELECT
+  id                                                         AS STORE_ID,
+  'ST-' || LPAD(id::STRING, 3, '0')                          AS STORE_CODE,
+  IFF(id = 1, 'Online', GET(cities, MOD(id, 16))::STRING)    AS CITY,
+  IFF(id = 1, 'threadline.pk', CITY || ' ' || GET(areas, MOD(id * 7, 8))::STRING) AS STORE_NAME,
+  CASE WHEN id = 1 THEN 'ONLINE' WHEN MOD(id, 3) = 0 THEN 'MALL' ELSE 'HIGH_STREET' END AS STORE_TYPE,
+  DATEADD(day, MOD(id * 137, 2900), '2015-01-01'::DATE)      AS OPENED_DATE
+FROM ids, l;

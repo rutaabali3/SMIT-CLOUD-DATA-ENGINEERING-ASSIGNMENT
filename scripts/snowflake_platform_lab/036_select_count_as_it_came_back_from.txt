@@ -1,0 +1,1 @@
+SELECT COUNT(*) AS it_came_back FROM lineitem_clone;

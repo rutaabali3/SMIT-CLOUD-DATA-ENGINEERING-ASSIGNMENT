@@ -1,0 +1,5 @@
+CREATE WAREHOUSE IF NOT EXISTS lab_wh
+  WAREHOUSE_SIZE = 'XSMALL'
+  AUTO_SUSPEND = 60            -- idle 60s -> stop billing. No server to turn off.
+  AUTO_RESUME = TRUE
+  INITIALLY_SUSPENDED = TRUE;

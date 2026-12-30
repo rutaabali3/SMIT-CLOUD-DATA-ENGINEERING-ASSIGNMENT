@@ -1,0 +1,15 @@
+-- About 6% of completed items come back within 30 days.
+CREATE OR REPLACE TABLE RETURNS AS
+WITH l AS (SELECT ARRAY_CONSTRUCT('Wrong size','Defective or damaged','Changed my mind',
+                                  'Colour not as pictured','Arrived late','Received wrong item') AS reasons),
+r AS (
+  SELECT oi.ORDER_ITEM_ID, oi.QUANTITY,
+         DATEADD(day, UNIFORM(2, 30, RANDOM()), o.ORDERED_AT)::DATE AS returned_at,
+         GET(l.reasons, UNIFORM(0, 5, RANDOM()))::STRING AS reason
+  FROM ORDER_ITEMS oi JOIN ORDERS o ON o.ORDER_ID = oi.ORDER_ID CROSS JOIN l
+  WHERE o.ORDER_STATUS = 'COMPLETED' AND UNIFORM(1, 100, RANDOM()) <= 6
+)
+SELECT ROW_NUMBER() OVER (ORDER BY returned_at, ORDER_ITEM_ID) AS RETURN_ID,
+       ORDER_ITEM_ID, returned_at AS RETURNED_AT, reason AS REASON, QUANTITY AS RETURNED_QUANTITY
+FROM r
+WHERE returned_at < '2026-11-01';

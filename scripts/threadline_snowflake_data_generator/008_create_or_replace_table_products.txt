@@ -1,0 +1,32 @@
+-- The four arrays line up by position: category i belongs to department i and costs lo[i]..hi[i] PKR.
+CREATE OR REPLACE TABLE PRODUCTS AS
+WITH l AS (
+  SELECT ARRAY_CONSTRUCT('Kurta','Shalwar Kameez','Waistcoat','Jeans','T-Shirt','Polo Shirt','Hoodie','Jacket',
+                         'Lawn Suit','Kurti','Dupatta','Abaya','Sneakers','Khussa','Kids Kurta') AS cat,
+         ARRAY_CONSTRUCT('Men','Men','Men','Unisex','Unisex','Men','Unisex','Unisex',
+                         'Women','Women','Women','Women','Footwear','Footwear','Kids') AS dept,
+         ARRAY_CONSTRUCT(2500, 3500, 4000, 3000, 1200, 2000, 3500, 6000, 3000, 2000, 1000, 4500, 5000, 1800, 1200) AS lo,
+         ARRAY_CONSTRUCT(7000,12000, 9000, 8000, 3500, 4500, 7500,18000, 9000, 5500, 4000,12000,15000, 4500, 3500) AS hi,
+         ARRAY_CONSTRUCT('Cotton','Linen','Cotton Blend','Khaddar','Cambric','Polyester') AS fabric,
+         ARRAY_CONSTRUCT('Classic','Slim Fit','Embroidered','Printed','Basic','Premium','Festive','Casual','Oversized','Everyday') AS adj,
+         ARRAY_CONSTRUCT('ThreadLine','Urban Desi','Kapra Co','Rang Studio','North Peak') AS brand
+),
+base AS (
+  SELECT ROW_NUMBER() OVER (ORDER BY SEQ4()) AS id,
+         UNIFORM(0, 14, RANDOM()) AS c, UNIFORM(0, 5, RANDOM()) AS f, UNIFORM(0, 9, RANDOM()) AS a,
+         UNIFORM(0, 4, RANDOM()) AS b, UNIFORM(0::FLOAT, 1::FLOAT, RANDOM()) AS p
+  FROM TABLE(GENERATOR(ROWCOUNT => 2000))
+)
+SELECT
+  id                                                         AS PRODUCT_ID,
+  'TL-' || LPAD(id::STRING, 5, '0')                          AS PRODUCT_CODE,
+  GET(adj, a)::STRING || ' ' || GET(cat, c)::STRING          AS PRODUCT_NAME,
+  GET(cat, c)::STRING                                        AS CATEGORY,
+  GET(dept, c)::STRING                                       AS DEPARTMENT,
+  IFF(GET(dept, c)::STRING = 'Footwear', 'Leather', GET(fabric, f)::STRING) AS FABRIC,
+  GET(brand, b)::STRING                                      AS BRAND,
+  (ROUND(GET(lo, c)::NUMBER + p * (GET(hi, c)::NUMBER - GET(lo, c)::NUMBER), -2) - 1)::NUMBER(10, 0) AS PRICE,  -- 3499 style
+  ROUND(PRICE * UNIFORM(35, 55, RANDOM()) / 100, 0)::NUMBER(10, 0) AS COST,
+  DATEADD(day, UNIFORM(0, 1095, RANDOM()), '2020-01-01'::DATE) AS LAUNCH_DATE,
+  IFF(UNIFORM(1, 100, RANDOM()) <= 8, 'DISCONTINUED', 'ACTIVE') AS STATUS
+FROM base, l;

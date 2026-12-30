@@ -1,0 +1,13 @@
+-- The task: fires on a schedule, but only when there is actually work to do.
+CREATE OR REPLACE TASK sync_orders
+  WAREHOUSE = lab_wh
+  SCHEDULE  = '1 MINUTE'
+  WHEN SYSTEM$STREAM_HAS_DATA('orders_stream')
+AS
+  MERGE INTO fact_orders f
+  USING (SELECT * FROM orders_stream
+         WHERE metadata$action = 'INSERT'
+           AND metadata$isupdate = TRUE) s
+     ON f.o_orderkey = s.o_orderkey
+  WHEN MATCHED THEN UPDATE SET f.o_orderstatus = s.o_orderstatus,
+                               f.o_totalprice  = s.o_totalprice;

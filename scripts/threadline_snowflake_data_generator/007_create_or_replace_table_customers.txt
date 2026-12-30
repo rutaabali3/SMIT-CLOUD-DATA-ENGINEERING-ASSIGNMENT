@@ -1,0 +1,29 @@
+CREATE OR REPLACE TABLE CUSTOMERS AS
+WITH l AS (
+  SELECT ARRAY_CONSTRUCT('Ahmed','Ali','Hamza','Bilal','Usman','Hassan','Fahad','Saad','Zain','Omar',
+                         'Faisal','Imran','Asad','Danish','Talha','Haris','Shoaib','Waqas','Junaid','Abdullah') AS male,
+         ARRAY_CONSTRUCT('Ayesha','Fatima','Zainab','Maryam','Hira','Sana','Mahnoor','Iqra','Amna','Sadia',
+                         'Noor','Laiba','Areeba','Kinza','Mehwish','Rabia','Anum','Hafsa','Eman','Alishba') AS female,
+         ARRAY_CONSTRUCT('Khan','Ahmed','Ali','Hussain','Shah','Malik','Butt','Qureshi','Siddiqui','Sheikh',
+                         'Chaudhry','Raza','Iqbal','Mirza','Abbasi','Baig','Rana','Javed','Aslam','Memon') AS last,
+         ARRAY_CONSTRUCT('Karachi','Karachi','Karachi','Lahore','Lahore','Lahore','Islamabad','Islamabad',
+                         'Rawalpindi','Faisalabad','Multan','Peshawar','Quetta','Hyderabad','Sialkot','Gujranwala') AS cities
+),
+base AS (
+  SELECT ROW_NUMBER() OVER (ORDER BY SEQ4()) AS id,
+         IFF(UNIFORM(1, 100, RANDOM()) <= 55, 'F', 'M') AS g,
+         UNIFORM(0, 19, RANDOM()) AS fn, UNIFORM(0, 19, RANDOM()) AS ln, UNIFORM(0, 15, RANDOM()) AS ct
+  FROM TABLE(GENERATOR(ROWCOUNT => 500000))
+)
+SELECT
+  id                                                         AS CUSTOMER_ID,
+  IFF(g = 'F', GET(female, fn), GET(male, fn))::STRING       AS FIRST_NAME,
+  GET(last, ln)::STRING                                      AS LAST_NAME,
+  LOWER(FIRST_NAME || '.' || LAST_NAME || id) || '@example.com' AS EMAIL,
+  '03' || LPAD(UNIFORM(0, 499999999, RANDOM())::STRING, 9, '0') AS PHONE,
+  GET(cities, ct)::STRING                                    AS CITY,
+  g                                                          AS GENDER,
+  DATEADD(day, -UNIFORM(16 * 365, 60 * 365, RANDOM()), '2026-11-01'::DATE) AS DATE_OF_BIRTH,
+  DATEADD(day, UNIFORM(0, 1460, RANDOM()), '2019-01-01'::DATE)             AS SIGNUP_DATE,
+  UNIFORM(1, 100, RANDOM()) <= 60                            AS MARKETING_OPT_IN
+FROM base, l;

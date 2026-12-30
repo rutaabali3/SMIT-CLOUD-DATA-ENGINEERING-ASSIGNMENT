@@ -1,0 +1,10 @@
+SELECT l_returnflag,
+       l_linestatus,
+       SUM(l_quantity)                         AS sum_qty,
+       SUM(l_extendedprice * (1 - l_discount)) AS revenue,
+       AVG(l_discount)                         AS avg_disc,
+       COUNT(*)                                AS cnt
+FROM   snowflake_sample_data.tpch_sf100.lineitem
+WHERE  l_shipdate <= DATEADD(day, -90, DATE '1998-12-01')
+GROUP  BY 1, 2
+ORDER  BY 1, 2;

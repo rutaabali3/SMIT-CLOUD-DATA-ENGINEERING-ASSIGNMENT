@@ -1,0 +1,1 @@
+openssl rsa -in rsa_key_new.p8 -pubout -out rsa_key_new.pub

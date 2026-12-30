@@ -1,0 +1,2 @@
+# For the filename rsa_key.p8, replace rsa_key_new.p8 in both commands.
+openssl genrsa 2048 | openssl pkcs8 -topk8 -v2 aes-256-cbc -inform PEM -out rsa_key_new.p8

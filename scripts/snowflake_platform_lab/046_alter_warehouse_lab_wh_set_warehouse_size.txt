@@ -1,0 +1,13 @@
+-- Run it together again. Queue time goes to zero.
+
+/* DISCUSS
+   Sizing UP (XS -> L) makes ONE query faster. Scaling OUT (1 -> 3 clusters)
+   makes MANY queries run at once. Students mix these up every single time.
+   ASK: Monday 9am, 200 analysts open the same dashboard. Which lever? (Out.)
+   ASK: one data scientist's 2-hour model query. Which lever? (Up.)
+*/
+
+-- ============================================================================
+-- STEP 8 - Streams and Tasks at scale. Ties straight back to the deck. ~6 min.
+-- ============================================================================
+ALTER WAREHOUSE lab_wh SET WAREHOUSE_SIZE = 'XSMALL' WAIT_FOR_COMPLETION = TRUE;

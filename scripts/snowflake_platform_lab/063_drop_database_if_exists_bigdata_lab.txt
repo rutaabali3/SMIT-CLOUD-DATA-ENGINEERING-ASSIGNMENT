@@ -1,0 +1,1 @@
+DROP DATABASE IF EXISTS bigdata_lab;

@@ -1,0 +1,14 @@
+/* DISCUSS
+   ASK: the source API adds a field tomorrow. What breaks? (Nothing. There is
+   no migration, no ALTER TABLE, no failed load.)
+   Snowflake shreds VARIANT into columnar storage behind the scenes, so this is
+   close to typed-column speed - it is not a text blob with a parser bolted on.
+   This is how raw API and event data actually lands in a modern warehouse:
+   load first, model later. That is the ELT arrow from chapter 1, made real.
+*/
+
+-- ============================================================================
+-- STEP 7 - Concurrency. Do this with the WHOLE CLASS at once. ~5 min.
+-- Requires Enterprise (trials are Enterprise). Skip on Standard.
+-- ============================================================================
+ALTER WAREHOUSE lab_wh SET WAREHOUSE_SIZE = 'SMALL' WAIT_FOR_COMPLETION = TRUE;

@@ -1,0 +1,3 @@
+-- Hold back November 2026: it "arrives" later in 03_new_orders.sql.
+CREATE OR REPLACE TABLE CLOTHING_RAW.INCOMING.ORDERS AS
+  SELECT * FROM ORDERS WHERE ORDERED_AT >= '2026-11-01';

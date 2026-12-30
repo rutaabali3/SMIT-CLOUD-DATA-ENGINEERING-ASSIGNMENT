@@ -1,0 +1,14 @@
+/* DISCUSS
+   Billions of rows touched, for a handful of credits. ASK what the on-premise
+   version of today costs: a cluster, a DBA, and a six-week procurement cycle.
+   THEN ASK the other side, because this is the mature question: what stops a
+   junior from running step 3 on a 4X-Large in a loop? (Nothing technical.
+   Resource monitors, statement timeouts and warehouse size limits are the
+   answer. Governance, not architecture. Snowflake makes waste easy too.)
+*/
+
+-- ============================================================================
+-- STEP 10 - Clean up. Say this out loud: a suspended warehouse costs nothing,
+-- but stored terabytes cost you every single day.
+-- ============================================================================
+ALTER TASK sync_orders SUSPEND;

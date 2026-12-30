@@ -1,0 +1,1 @@
+SELECT COUNT(*) FROM lineitem_clone;                    -- the same 60M rows

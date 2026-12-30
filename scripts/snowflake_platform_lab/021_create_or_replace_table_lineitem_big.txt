@@ -1,0 +1,3 @@
+-- CTAS 60M rows into our own database. Time this too.
+CREATE OR REPLACE TABLE lineitem_big AS
+SELECT * FROM snowflake_sample_data.tpch_sf10.lineitem;

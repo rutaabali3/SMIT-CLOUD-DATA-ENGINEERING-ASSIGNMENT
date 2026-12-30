@@ -1,0 +1,1 @@
+SELECT COUNT(*) AS after_the_accident FROM lineitem_big;

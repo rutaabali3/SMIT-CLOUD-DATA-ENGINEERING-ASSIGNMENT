@@ -1,0 +1,1 @@
+writer.writerow({"store_name": row["store_name"]})

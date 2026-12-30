@@ -1,0 +1,1 @@
+GRANT ROLE TRANSFORMER TO ROLE SYSADMIN;   -- so you can see FoodRush's tables in Snowsight too

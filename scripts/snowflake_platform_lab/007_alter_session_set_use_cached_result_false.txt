@@ -1,0 +1,2 @@
+-- Turn the result cache off so step 1 measures real compute.
+ALTER SESSION SET USE_CACHED_RESULT = FALSE;

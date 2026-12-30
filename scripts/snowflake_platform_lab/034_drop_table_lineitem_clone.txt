@@ -1,0 +1,2 @@
+-- Dropped the whole table instead?
+DROP TABLE lineitem_clone;

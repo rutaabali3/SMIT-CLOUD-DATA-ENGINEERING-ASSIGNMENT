@@ -1,0 +1,2 @@
+-- The accident. Let someone in the class run it.
+DELETE FROM lineitem_big WHERE l_shipdate < '1995-01-01';

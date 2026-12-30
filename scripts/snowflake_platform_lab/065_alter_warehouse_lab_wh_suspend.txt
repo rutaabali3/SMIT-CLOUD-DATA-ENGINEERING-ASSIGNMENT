@@ -1,0 +1,22 @@
+ALTER WAREHOUSE lab_wh SUSPEND;
+-- DROP WAREHOUSE lab_wh;
+
+
+/* ============================================================================
+   TAKE-HOME - hand this out, mark it next session.
+   ----------------------------------------------------------------------------
+   A. On TPCH_SF1000.LINEITEM, write one query where partitions_scanned is
+      under 1% of partitions_total and one where it is over 90%. Explain the
+      gap using min/max metadata, not "it was faster".
+   B. Clone a 60M-row table, modify 1% of it, then show from SHOW TABLES how
+      much storage the clone actually consumed. Predict the number first.
+   C. Someone ran an UPDATE with no WHERE at 14:30. It is now 14:50. Recover
+      the table with Time Travel, and write the three statements you would
+      send your team lead.
+   D. Build the deck's SCD-2 dim_customer fed by a Stream and a Task, but
+      source it from TPCH_SF1.CUSTOMER - 150,000 rows, not 5. Prove from
+      QUERY_HISTORY that the task read only the changed rows.
+   E. One paragraph, no SQL: your company runs Postgres and the nightly report
+      now takes 6 hours. Make the case for Snowflake AND the case against it.
+      The "against" paragraph is the one being marked.
+   ============================================================================ */

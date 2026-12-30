@@ -1,0 +1,9 @@
+-- 1st run: real compute. 2nd run: near-zero time, 0 bytes scanned, 0 credits.
+-- The result cache is account-wide and lasts 24h, so if a colleague ran your
+-- dashboard query this morning, yours is free. It is invalidated the moment
+-- the underlying data changes - it never serves a stale answer.
+
+SELECT SUBSTR(query_text, 1, 40) AS q, execution_time, bytes_scanned
+FROM   TABLE(information_schema.query_history_by_session(result_limit => 5))
+WHERE  query_text ILIKE '%l_shipmode%'
+ORDER  BY start_time DESC;

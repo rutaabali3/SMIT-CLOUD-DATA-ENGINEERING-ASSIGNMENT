@@ -1,0 +1,2 @@
+-- Now clone it. Watch the clock, then check the row count.
+CREATE OR REPLACE TABLE lineitem_clone CLONE lineitem_big;

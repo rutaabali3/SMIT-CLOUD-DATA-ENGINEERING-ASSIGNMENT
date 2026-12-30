@@ -1,0 +1,16 @@
+-- Every product comes in 3 colours x 6 sizes = 18 SKUs.
+CREATE OR REPLACE TABLE SKUS AS
+WITH sizes AS (
+  SELECT column1 AS slot, column2 AS apparel, column3 AS shoe
+  FROM VALUES (1,'XS','39'),(2,'S','40'),(3,'M','41'),(4,'L','42'),(5,'XL','43'),(6,'XXL','44')
+),
+colours AS (SELECT column1 AS c FROM VALUES (0),(1),(2)),
+l AS (SELECT ARRAY_CONSTRUCT('Black','White','Navy','Maroon','Olive','Beige','Grey','Mustard',
+                             'Sky Blue','Bottle Green','Pink','Off White') AS col)
+SELECT
+  ROW_NUMBER() OVER (ORDER BY p.PRODUCT_ID, c.c, s.slot)     AS SKU_ID,
+  p.PRODUCT_ID,
+  GET(l.col, MOD(p.PRODUCT_ID + c.c * 4, 12))::STRING        AS COLOUR,
+  IFF(p.DEPARTMENT = 'Footwear', s.shoe, s.apparel)          AS SIZE,
+  p.PRODUCT_CODE || '-' || UPPER(LEFT(COLOUR, 3)) || '-' || SIZE AS SKU_CODE
+FROM PRODUCTS p CROSS JOIN colours c CROSS JOIN sizes s CROSS JOIN l;

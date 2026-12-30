@@ -1,0 +1,5 @@
+-- Read the BYTES column. The clone is ~0. It is metadata pointing at the same
+-- micro-partitions. Only what you CHANGE ever gets written.
+
+-- Prove they are independent:
+DELETE FROM lineitem_clone WHERE l_orderkey < 1000000;
