@@ -1,0 +1,58 @@
+# Copy this file to your home folder as .dbt/profiles.yml
+#   Windows:       C:\Users\<you>\.dbt\profiles.yml
+#   macOS / Linux: ~/.dbt/profiles.yml
+# Then change the 3 things marked CHANGE (in both profiles).
+#
+# Windows: write the key path in full with forward slashes. dbt does NOT expand ~ on Windows.
+
+tpch_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: ABCDEFG-XY12345                           # CHANGE: Snowsight > your name > Account > View account details
+      user: DBT_USER
+      private_key_path: C:/Users/<you>/.ssh/snowflake/rsa_key.p8   # CHANGE (macOS/Linux: /Users/<you>/... or /home/<you>/...)
+      private_key_passphrase: "{{ env_var('SNOWFLAKE_KEY_PASSPHRASE') }}"
+      role: TRANSFORMER
+      warehouse: TRANSFORM_WH
+      database: ANALYTICS
+      schema: dbt_yourname                               # CHANGE: your sandbox, e.g. dbt_sara
+      threads: 4
+    prod:
+      type: snowflake
+      account: ABCDEFG-XY12345
+      user: DBT_USER
+      private_key_path: C:/Users/<you>/.ssh/snowflake/rsa_key.p8
+      private_key_passphrase: "{{ env_var('SNOWFLAKE_KEY_PASSPHRASE') }}"
+      role: TRANSFORMER
+      warehouse: TRANSFORM_WH
+      database: ANALYTICS
+      schema: analytics
+      threads: 8
+
+clothing_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: ABCDEFG-XY12345                           # CHANGE
+      user: DBT_USER
+      private_key_path: C:/Users/<you>/.ssh/snowflake/rsa_key.p8   # CHANGE
+      private_key_passphrase: "{{ env_var('SNOWFLAKE_KEY_PASSPHRASE') }}"
+      role: TRANSFORMER
+      warehouse: TRANSFORM_WH
+      database: CLOTHING_ANALYTICS
+      schema: dbt_yourname                               # CHANGE
+      threads: 8
+    prod:
+      type: snowflake
+      account: ABCDEFG-XY12345
+      user: DBT_USER
+      private_key_path: C:/Users/<you>/.ssh/snowflake/rsa_key.p8
+      private_key_passphrase: "{{ env_var('SNOWFLAKE_KEY_PASSPHRASE') }}"
+      role: TRANSFORMER
+      warehouse: TRANSFORM_WH
+      database: CLOTHING_ANALYTICS
+      schema: analytics
+      threads: 8
