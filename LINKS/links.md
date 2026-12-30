@@ -33,11 +33,6 @@
 **AMAZON AWS FREE TIER**: https://aws.amazon.com/free/?trk=78c55dff-53b9-4938-8ed3-d071891360dd\&sc\_channel=ps\&ef\_id=Cj0KCQjwuJLWBhD\_ARIsAIBcRUw22QZ3ctUSpI7rLhJWE1ImbfNI9JHuJrdTubXN3p59z8JHe54vSFgaAhl-EALw\_wcB:G:s\&gads\_camp=23533255624\&gads\_ag=195473571969\&gads\_ad=795924513347\&gads\_kw=aws\&gads\_matchtype=e\&gads\_network=g\&gads\_device=c\&gads\_geo=9226700\&gad\_campaignid=23533255624\&gbraid=0AAAAADjHtp98uRR3foHxYAjXxqKE9ssv5\&gclid=Cj0KCQjwuJLWBhD\_ARIsAIBcRUw22QZ3ctUSpI7rLhJWE1ImbfNI9JHuJrdTubXN3p59z8JHe54vSFgaAhl-EALw\_wcB
 
 
-
-## EXTRA
-
-
-
 **HACKHATHON**: https://github.com/aiwithqasim/data-hackathon
 
 
